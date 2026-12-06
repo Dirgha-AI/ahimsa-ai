@@ -1,9 +1,13 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="Ahimsa AI: Design-time impact assessment, signed runtime manifests">
+</p>
+
 <h1 align="center">Ahimsa AI</h1>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://github.com/Dirgha-AI/ahimsa-ai/actions/workflows/ci.yml"><img src="https://github.com/Dirgha-AI/ahimsa-ai/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/Dirgha-AI/lokahi"><img src="https://img.shields.io/badge/stage%202-LOKAHI%20v0.1.3-purple.svg" alt="Stage 2: LOKAHI v0.1.3"></a>
+  <a href="https://github.com/Dirgha-AI/lokahi"><img src="https://img.shields.io/badge/stage%202-LOKAHI-purple.svg" alt="Stage 2: LOKAHI"></a>
 </p>
 
 <p align="center"><strong>An impact assessment for AI projects that scores harm and benefit separately, refuses five red lines, and compiles its verdict into rules a runtime gate can enforce.</strong></p>
@@ -80,6 +84,20 @@ Add `--strict-floor` to score risk as the higher of what the project declares an
 
 **Salik Shah**, Dirgha AI and *Mithila Review*, New Delhi ([salikshah.com](https://salikshah.com), [x.com/salik](https://x.com/salik), [GitHub](https://github.com/salikshah)).
 
+## How it fits the Dirgha suite
+
+Ahimsa AI is the design-time safety layer in the Dirgha spine (Open → Verifiable → Payable → Deployable): it assesses a project before deployment and compiles the verdict into a signed boundary manifest. [Lokahi](https://github.com/Dirgha-AI/lokahi) enforces that manifest at runtime, and [Synthetic Humanism](https://github.com/Dirgha-AI/synthetic-humanism) provides the underlying framework. Report vulnerabilities privately per [`SECURITY.md`](SECURITY.md).
+
 ## License
 
 [MIT](LICENSE). The LOKAHI copy is licensed under [Apache-2.0](lokahi/LICENSE).
+
+---
+
+<div align=\"center\">
+
+[Website](https://dirgha.ai) · [GitHub](https://github.com/Dirgha-AI) · [X](https://x.com/salik) · [Sponsor](https://github.com/sponsors/Dirgha-AI) · [Contact](mailto:hello@dirgha.ai)
+
+<sub>Dirgha builds open runtime, security, and payment infrastructure for enterprise agents and robots.</sub>
+
+</div>
