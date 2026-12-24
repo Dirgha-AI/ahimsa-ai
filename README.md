@@ -3,83 +3,74 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
   <a href="https://github.com/Dirgha-AI/ahimsa-ai/actions/workflows/ci.yml"><img src="https://github.com/Dirgha-AI/ahimsa-ai/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/Dirgha-AI/lokahi"><img src="https://img.shields.io/badge/stage%202-LOKAHI%20v0.1.3-purple.svg" alt="Stage 2: LOKAHI v0.1.3"></a>
 </p>
 
-<p align="center"><strong>An impact assessment for AI projects that scores harm and benefit separately, refuses five red lines, and compiles its verdict into rules a runtime gate can enforce.</strong></p>
+<p align="center"><strong>An impact assessment that scores harm and benefit separately, refuses five red lines, and compiles its verdict into rules a runtime gate can enforce.</strong></p>
 
-Most algorithmic impact assessments score risk on one axis and end in a PDF that nothing enforces. Ahimsa AI (the Ahimsa Impact Assessment, AIA v1.1) scores two things a project can't trade against each other, and turns an approved assessment into a signed boundary manifest that [LOKAHI](https://github.com/Dirgha-AI/lokahi) checks on every agent tool call. *Ahimsa* means non-harm.
+Dirgha is security, control and payment infrastructure for enterprise agents and robots. Ahimsa AI is the assessment that runs before a deployment exists and hands its result to Dirgha Guard. It is a standards and research repository, not a product surface.
 
-**Status:** v0.1.1 of the package, implementing version 1.1 of the assessment. Work in progress; it hasn't been independently reviewed. Read the [known limits](#known-limits) first.
+*Ahimsa* means non-harm.
 
-## How it scores
+## What it is
 
-1. **Risk of harm, from 0 to 187.5.** Severity × likelihood × population affected × a multiplier for the whole stack: data sources, worker protections, hardware reuse and how autonomous the deployment is. The energy calibration doesn't penalise a country for the carbon mix of its grid.
-2. **Public benefit, from 0 to 100.** Four 25-point parts: dignity for the people who do the work, fair return on data, public-good value, and a way for affected people to get a human to fix a decision.
-3. **Five red lines.** The scorer refuses, whatever the scores, any project involving autonomous weapons, warrantless mass biometric surveillance, ranking people by demographic or hereditary traits, coercive transfers, or taking a community's data without consent.
+Most algorithmic impact assessments score risk on one axis and end in a PDF that nothing enforces. Ahimsa AI (the Ahimsa Impact Assessment, AIA v1.1) scores two things that cannot be traded against each other, and turns an approved assessment into a signed boundary manifest that the gate checks on every agent tool call.
 
-A high benefit score can't buy back a high risk score. Approved and conditional projects compile into a signed manifest for LOKAHI.
+## What it does
+
+1. **Scores risk of harm, from 0 to 187.5.** Severity times likelihood times population affected, with a multiplier for the whole deployment: data sources, worker protections, hardware reuse and how autonomous it is. The energy calibration does not penalise a country for its grid's carbon mix.
+2. **Scores public benefit, from 0 to 100.** Four 25-point parts: dignity for the people doing the work, fair return on data, public-good value, and a way for affected people to reach a human who can fix a decision.
+3. **Refuses five red lines, whatever the scores.** Autonomous weapons, warrantless mass biometric surveillance, ranking people by demographic or hereditary traits, coercive transfers, and taking a community's data without consent.
+4. **Compiles the verdict.** An approved or conditional project becomes a signed manifest for Dirgha Guard, so the assessment stops being a document and becomes a rule.
+
+A high benefit score cannot buy back a high risk score, and the schema is built so it never can.
+
+## How it works
+
+```text
+project description ──▶ harm axis ──┐
+                                     ├──▶ red-line check ──▶ verdict
+                     ▶ benefit axis ─┘          │ refuse
+                                                ▼
+                                     manifest (RFC 8785) ──▶ Dirgha Guard
+```
+
+The manifest is canonical JSON, signed, and contains the rules the gate enforces at runtime. A project that fails a red line gets no manifest at all.
 
 ## Try it
 
-Python 3.10 or later, no dependencies:
+Python 3.10 or later, no dependencies.
 
 ```bash
 git clone https://github.com/Dirgha-AI/ahimsa-ai.git
 cd ahimsa-ai
 
-python validate_schema.py                    # schema check on 50 systems and both examples
-python tests/test_scorer.py                  # 13 unit tests
-python benchmark/run_benchmark.py            # 50 systems, 1,000-trial sensitivity check
-python benchmark/run_historical_disasters.py # both stages on 20 documented failures
+python validate_schema.py                     # schema check on 50 systems and both examples
+python tests/test_scorer.py                   # scorer unit tests
+python benchmark/run_benchmark.py             # 50 systems, 1,000-trial sensitivity check
+python benchmark/run_historical_disasters.py  # both stages on 20 documented failures
 python scorer/scorer.py --config scorer/example_project.json --compile-manifest manifest.json
 ```
 
-Add `--strict-floor` to score risk as the higher of what the project declares and what the scorer infers.
+## Status and scope
 
-## Results so far
-
-| Sector (10 systems each) | Approved | Conditional | Refused | Mean risk (/187.5) | Mean benefit (/100) |
-|---|---:|---:|---:|---:|---:|
-| Agriculture | 7 | 1 | 2 | 22.95 | 74.30 |
-| Finance and credit | 5 | 1 | 4 | 54.95 | 58.80 |
-| Healthcare | 8 | 1 | 1 | 17.40 | 78.00 |
-| Defence and security | 4 | 1 | 5 | 79.10 | 47.80 |
-| Public administration | 7 | 1 | 2 | 33.02 | 78.00 |
-| **All 50** | **31** | **5** | **14** | **41.48** | **67.38** |
-
-- **Stability.** With every weight shifted by up to 25% over 1,000 trials, risk rankings keep a Spearman correlation of 0.999, and 98.57% of refuse-or-allow decisions stay the same.
-- **20 documented failures.** Among them Robodebt, the Dutch childcare benefits scandal, Jharkhand's ration exclusions, Knight Capital and the UK Post Office Horizon scandal. This assessment refuses 10 before deployment. LOKAHI stops the other 10 at runtime.
-
-## Known limits
-
-1. **We wrote the cases.** The 50 systems and 20 failure reconstructions were written by the authors, with the expected answer known in advance. They show the scorer behaves as designed, not how it performs on real projects.
-2. **Self-reported inputs.** The scorer trusts the project's own declaration. `--strict-floor` limits under-reporting of risk, but it can't detect a false declaration.
-3. **Demo signing key.** The command line signs manifests with a built-in demonstration key. For real use, sign with your own key using LOKAHI's [`lokahi_sign.py`](https://github.com/Dirgha-AI/lokahi#gate-mcp-tool-calls).
-4. **No tool policy yet.** Compiled manifests don't include the per-tool table that LOKAHI's MCP gate needs, so the gate refuses every call (`no_tool_policy`) until you add one.
+- **Version 0.1.1 of the package, implementing version 1.1 of the assessment.**
+- **Independent review is planned.** The weighting and red lines are published for public review.
+- **The scores are a judgement with a formula attached.** The weights are this project's opinion, published so they can be argued with in public.
+- **Benchmarks measure internal consistency.** The 50-system and 20-disaster sets test the scorer against examples this project chose; external validation is planned.
+- **A manifest binds a runtime gate; it does not audit the project.** Everything the assessment does not ask about is not covered by the resulting rules.
+- **Assessment scope.** Nothing here produces a regulatory finding; certification is not claimed.
 
 ## Repository layout
 
-| Path | What it contains |
-|---|---|
-| [`scorer/scorer.py`](scorer/scorer.py) | The scorer and manifest compiler, with an [approved](scorer/example_project.json) and a [refused](scorer/example_refused.json) example |
-| [`schema/ahimsa-schema.json`](schema/ahimsa-schema.json) | JSON Schema for project declarations and manifests |
-| [`refusal_list.yaml`](refusal_list.yaml) | The five red lines and the score bands |
-| [`benchmark/`](benchmark/) | 50-system benchmark and the 20 failure reconstructions |
-| [`macro/sim_abundance_macro.py`](macro/sim_abundance_macro.py) | Fiscal simulator from the Synthetic Humanism manifesto |
-| [`lokahi/`](lokahi/) | A copy of LOKAHI v0.1.3 so the two-stage benchmark runs from one clone. The [LOKAHI repository](https://github.com/Dirgha-AI/lokahi) is the source of truth |
-| [`tests/test_scorer.py`](tests/test_scorer.py) | 13 unit tests |
-| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each release |
+- `scorer/`: AIA v1.1 scorer and JSON schema
+- `benchmark/`: the 50-system set, the sensitivity check and the historical-disaster set
+- `examples/`: two worked projects, one approved and one refused
+- `schema/`: the assessment schema and the manifest schema
 
-## Related projects
+## Related
 
-- [**LOKAHI**](https://github.com/Dirgha-AI/lokahi): the runtime gate that enforces the manifests this tool compiles.
-- [**Synthetic Humanism**](https://github.com/Dirgha-AI/synthetic-humanism): the manifesto behind both tools.
+- **Dirgha Guard** ([`lokahi`](https://github.com/Dirgha-AI/lokahi)) enforces the manifest at runtime.
+- **Synthetic Humanism** ([`synthetic-humanism`](https://github.com/Dirgha-AI/synthetic-humanism)) holds the framework this assessment implements.
+- **Dirgha:** [github.com/Dirgha-AI/dirgha](https://github.com/Dirgha-AI/dirgha)
 
-## Author
-
-**Salik Shah**, Dirgha AI and *Mithila Review*, New Delhi ([salikshah.com](https://salikshah.com), [x.com/salik](https://x.com/salik), [GitHub](https://github.com/salikshah)).
-
-## License
-
-[MIT](LICENSE). The LOKAHI copy is licensed under [Apache-2.0](lokahi/LICENSE).
+MIT.
