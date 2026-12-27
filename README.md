@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Ahimsa AI separate harm and benefit scores with hard governance boundaries" width="100%">
+</p>
+
 <h1 align="center">Ahimsa AI</h1>
 
 <p align="center">
